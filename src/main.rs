@@ -221,7 +221,6 @@ impl eframe::App for XmotionApp {
                                         self.current_wallpaper = Some(child);
                                     }
                                 }
-
                             }
                         });
 
