@@ -2,6 +2,9 @@
 name = "xmotion"
 version = "0.1.0"
 edition = "2024"
+license = "MIT"
+authors = ["Bulasara Umeshh Nanda"]
+description = "Lightweight Linux live wallpaper manager for GNOME (Hanabi) and X11/i3"
 
 [dependencies]
 eframe = "0.27"
@@ -17,3 +20,14 @@ opt-level = "z"
 lto = true
 codegen-units = 1
 strip = true
+
+[package.metadata.deb]
+copyright = "Copyright (c) 2026 Bulasara Umeshh Nanda. All Rights Reserved."
+license-file = ["LICENSE", "0"]
+assets = [
+    ["target/release/xmotion", "usr/bin/xmotion", "755"],
+]
+extended-description = """\
+Minimal desktop wallpaper manager supporting GNOME (Hanabi) and X11/i3 (xwinwrap + mpv)."""
+depends = "libc6, libgcc-s1, libx11-6, libxcursor1, libxi6, libxrandr2, libgl1"
+recommends = "mpv, procps, git, meson, libgtk-4-dev, libadwaita-1-dev, gir1.2-gtk-4.0"
