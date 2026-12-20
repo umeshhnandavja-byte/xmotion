@@ -5,6 +5,8 @@ use std::process::{Command, Child};
 use std::sync::mpsc::{Sender, channel, Receiver};
 use std::thread;
 use eframe::egui;
+use std::os::unix::process::CommandExt;
+use std::process::{Stdio};
 
 fn main() -> eframe::Result<()> {
     let options = eframe::NativeOptions {
@@ -39,6 +41,7 @@ struct WallpaperVideo {
 pub struct XmotionApp {
     current_window: ActiveWindow,
     pub folder_path: String,
+    pub use_gnome: bool,
     pub top_bar: bool,
     pub transparency: u8,
     gallery: Vec<WallpaperVideo>,
@@ -74,6 +77,7 @@ impl Default for XmotionApp {
         Self {
             current_window: starting_window,
             folder_path: starting_folder,
+            use_gnome: true,
             top_bar: true,
             transparency: 150,
             gallery: Vec::new(),
@@ -139,6 +143,8 @@ impl eframe::App for XmotionApp {
                         ui.add_space(20.0);
                         ui.label("Wallpaper Folder Location: ");
                         ui.add(egui::TextEdit::singleline(&mut self.folder_path).desired_width(400.0).hint_text(format!("{}/.xmotion_save", std::env::var("HOME").unwrap_or_default())));
+                        ui.checkbox(&mut self.use_gnome, "GNOME Mode (Hanabi)");
+                        ui.add_space(20.0);
                         ui.checkbox(&mut self.top_bar, "");
                         ui.add_space(20.0);
                         ui.label("Transparency: ");
@@ -203,10 +209,18 @@ impl eframe::App for XmotionApp {
                                 .rounding(8.0);
                                 
                                 if ui.add(egui::ImageButton::new(thumb)).clicked(){
-                                    if let Some(mut old_wallpaper) = self.current_wallpaper.take() {
-                                        let _ = old_wallpaper.kill();
-                                        let _ = old_wallpaper.wait();
-                                    }
+                                  if self.use_gnome {
+                                    let _ = Command::new("gsettings")
+                                    .args([
+                                        "set",
+                                        "io.github.jeffshee.hanabi-extension",
+                                        "video-path",
+                                        &item.video_path,
+                                    ])
+                                    .output();
+                                  }
+                                  else {
+                                    let _ = Command::new("pkill").args(["-x", "xwinwrap"]).status();
 
                                     let new_wallpaper = Command::new("xwinwrap")
                                         .args([
@@ -215,11 +229,16 @@ impl eframe::App for XmotionApp {
                                             "mpv", "-wid", "WID", "--loop", "--no-audio", 
                                             &item.video_path
                                         ])
+                                        .stdin(Stdio::null())
+                                        .stdout(Stdio::null())
+                                        .stderr(Stdio::null())
+                                        .process_group(0)
                                         .spawn();
 
                                     if let Ok(child) = new_wallpaper {
                                         self.current_wallpaper = Some(child);
                                     }
+                                  }
                                 }
                             }
                         });
