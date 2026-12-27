@@ -1,3 +1,5 @@
+// Setup the GNOME ENVIRONMENT Compatibility for xmotion
+
 use std::env;
 use std::fs;
 use std::path::Path;
